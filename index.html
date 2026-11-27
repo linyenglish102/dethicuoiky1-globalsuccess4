@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f9fa">
+  <title>English 4 – End-of-First-Semester Test</title>
+  <style>
+    /* =========================================================
+       1. THEME & BASE LAYOUT – tối ưu cho màn hình và Google Sites
+       ========================================================= */
+    :root {
+      --page: #f8f9fa;
+      --surface: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --heading: #1e3a8a;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --border: #e5e7eb;
+      --correct: #15803d;
+      --correct-bg: #f0fdf4;
+      --wrong: #b91c1c;
+      --wrong-bg: #fef2f2;
+      --warning: #c2410c;
+      --warning-bg: #fff7ed;
+      --shadow: 0 5px 20px rgba(15, 23, 42, 0.055);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 24px 14px 56px;
+      background: var(--page);
+      color: var(--ink);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.55;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    button, input { font: inherit; }
+    .page-shell {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       2. HEADER, STUDENT NAME & RESULT BOARD
+       ========================================================= */
+    .header-panel {
+      position: relative;
+      padding: 28px 26px 24px;
+      margin-bottom: 22px;
+    }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      padding-right: 165px;
+      color: var(--heading);
+      font-size: clamp(22px, 3.4vw, 30px);
+      line-height: 1.25;
+      font-weight: 800;
+    }
+    .test-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 12px 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .test-meta span { white-space: nowrap; }
+    .student-field {
+      max-width: 530px;
+      margin-top: 12px;
+    }
+    .student-field label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .required { color: #dc2626; }
+    .student-field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .student-field input:focus,
+    .answer-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+    }
+    .field-hint {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .score-board {
+      display: none;
+      margin-top: 20px;
+      padding: 18px 20px;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      background: #eff6ff;
+      scroll-margin-top: 24px;
+    }
+    .score-board.visible { display: block; }
+    .score-label {
+      margin: 0 0 3px;
+      color: var(--heading);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .score-name {
+      margin: 0 0 5px;
+      font-weight: 700;
+    }
+    .score-number {
+      margin: 0;
+      color: var(--heading);
+      font-size: clamp(26px, 5vw, 36px);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+    .score-sub {
+      margin: 6px 0 0;
+      color: #475569;
+      font-size: 13.5px;
+    }
+
+    /* =========================================================
+       3. FIXED COUNTDOWN TIMER
+       ========================================================= */
+    .timer-box {
+      position: fixed;
+      z-index: 50;
+      top: 16px;
+      right: max(14px, calc((100vw - 960px) / 2 + 14px));
+      min-width: 132px;
+      padding: 9px 14px 10px;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      background: #eff6ff;
+      box-shadow: 0 5px 18px rgba(15, 23, 42, .12);
+      text-align: center;
+    }
+    .timer-caption {
+      display: block;
+      margin-bottom: 1px;
+      color: #1d4ed8;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+    }
+    #timer {
+      color: #1e40af;
+      font-size: 23px;
+      line-height: 1.15;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-box.warning {
+      border-color: #fed7aa;
+      background: var(--warning-bg);
+    }
+    .timer-box.warning .timer-caption,
+    .timer-box.warning #timer { color: var(--warning); }
+    .timer-box.danger {
+      border-color: #fecaca;
+      background: var(--wrong-bg);
+      animation: timerPulse 1.2s ease-in-out infinite;
+    }
+    .timer-box.danger .timer-caption,
+    .timer-box.danger #timer { color: var(--wrong); }
+    @keyframes timerPulse {
+      50% { box-shadow: 0 5px 18px rgba(185, 28, 28, .22); }
+    }
+
+    /* =========================================================
+       4. SECTION HEADINGS & READING PASSAGES
+       ========================================================= */
+    .part-panel {
+      margin: 24px 0 12px;
+      padding: 17px 20px;
+      border-radius: 10px;
+      background: #eaf1ff;
+      border: 1px solid #dbeafe;
+    }
+    .part-panel h2 {
+      margin: 0;
+      color: var(--heading);
+      font-size: 19px;
+      line-height: 1.35;
+    }
+    .part-panel p {
+      margin: 5px 0 0;
+      color: #475569;
+      font-size: 13.5px;
+    }
+    .passage-card {
+      margin: 14px 0;
+      padding: 22px 23px;
+      border: 1px solid #dbeafe;
+      border-radius: 11px;
+      background: #fbfdff;
+    }
+    .passage-card h3 {
+      margin: 0 0 10px;
+      color: var(--heading);
+      font-size: 17px;
+    }
+    /* Reading passages intentionally use a larger font than questions. */
+    .passage-text {
+      color: #263449;
+      font-size: 19px;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    /* =========================================================
+       5. QUESTION CARDS & ANSWER CONTROLS
+       ========================================================= */
+    .question-card {
+      margin: 12px 0;
+      padding: 18px 19px 17px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      transition: border-color .18s, background .18s, box-shadow .18s;
+    }
+    .question-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .question-number {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: #eff6ff;
+      color: var(--heading);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .question-prompt {
+      padding-top: 2px;
+      color: #111827;
+      font-size: 15.5px;
+      font-weight: 650;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-left: 44px;
+    }
+    .choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .choice:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+    .choice:active { transform: translateY(1px); }
+    .choice input {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      margin: 3px 0 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .choice-text {
+      color: #374151;
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+    .choice:has(input:checked) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, .08);
+    }
+    .answer-entry {
+      margin-left: 44px;
+    }
+    .answer-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 15px;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .answer-input::placeholder { color: #9ca3af; }
+    .question-card.correct {
+      border: 1.5px solid #86efac;
+      background: var(--correct-bg);
+    }
+    .question-card.incorrect {
+      border: 1.5px solid #fca5a5;
+      background: var(--wrong-bg);
+    }
+    .question-card.correct .question-number {
+      background: #dcfce7;
+      color: var(--correct);
+    }
+    .question-card.incorrect .question-number {
+      background: #fee2e2;
+      color: var(--wrong);
+    }
+    .result-chip {
+      display: none;
+      margin: 1px 0 0 44px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .question-card.correct .result-chip { display: block; color: var(--correct); }
+    .question-card.incorrect .result-chip { display: block; color: var(--wrong); }
+
+    /* =========================================================
+       6. EXPLANATION PANEL – shown only after submission
+       ========================================================= */
+    .feedback {
+      display: none;
+      margin: 14px 0 0 44px;
+      padding: 15px 16px;
+      border: 1px solid #dbeafe;
+      border-radius: 9px;
+      background: rgba(255,255,255,.88);
+    }
+    .feedback.visible { display: block; }
+    .feedback-title {
+      margin: 0 0 9px;
+      color: var(--heading);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .feedback-row {
+      margin: 7px 0;
+      color: #374151;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .feedback-row strong {
+      color: #111827;
+    }
+    .correct-answer {
+      color: var(--correct);
+      font-weight: 800;
+    }
+
+    /* =========================================================
+       7. SUBMIT CONTROLS & FOOTER
+       ========================================================= */
+    .submit-panel {
+      margin: 25px 0 0;
+      padding: 22px;
+      text-align: center;
+    }
+    .submit-note {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    #submitBtn {
+      min-height: 48px;
+      padding: 12px 25px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, .2);
+      transition: background .16s, transform .16s, box-shadow .16s;
+    }
+    #submitBtn:hover {
+      background: #1d4ed8;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, .25);
+    }
+    #submitBtn:active { transform: translateY(1px); }
+    #submitBtn:disabled {
+      background: #9ca3af;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .footer-note {
+      margin: 17px 0 0;
+      color: #9ca3af;
+      font-size: 11.5px;
+      text-align: center;
+    }
+    .status-message {
+      display: none;
+      margin: 0 0 12px;
+      color: var(--wrong);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .status-message.visible { display: block; }
+
+    @media (max-width: 640px) {
+      body { padding: 12px 10px 40px; }
+      .header-panel { padding: 22px 16px 18px; }
+      h1 { padding-right: 0; padding-top: 45px; font-size: 23px; }
+      .timer-box {
+        top: 10px;
+        right: 10px;
+        min-width: 112px;
+        padding: 7px 10px;
+      }
+      #timer { font-size: 20px; }
+      .choices { grid-template-columns: 1fr; margin-left: 0; }
+      .answer-entry, .feedback, .result-chip { margin-left: 0; }
+      .question-card { padding: 15px 13px; }
+      .passage-card { padding: 17px 15px; }
+      .passage-text { font-size: 18px; }
+      .part-panel { padding: 15px; }
+      .submit-panel { padding: 18px 13px; }
+      #submitBtn { width: 100%; }
+    }
+    @media print {
+      .timer-box, .submit-panel { display: none !important; }
+      body { background: #fff; }
+      .panel, .question-card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Đồng hồ luôn hiển thị khi cuộn trang -->
+  <aside class="timer-box" id="timerBox" aria-live="polite" aria-label="Thời gian còn lại">
+    <span class="timer-caption">TIME LEFT</span>
+    <span id="timer">45:00</span>
+  </aside>
+
+  <main class="page-shell">
+    <!-- Header: thông tin bài kiểm tra, họ tên và bảng điểm -->
+    <header class="panel header-panel">
+      <p class="eyebrow">Global Success 4 · Units 1–10</p>
+      <h1>ENGLISH 4 – END-OF-FIRST-SEMESTER TEST</h1>
+      <div class="test-meta">
+        <span><strong>Time:</strong> 45 minutes</span>
+        <span><strong>Total:</strong> 10 points</span>
+        <span><strong>Number of questions:</strong> 50</span>
+      </div>
+
+      <div class="student-field">
+        <label for="studentName">Họ và tên học sinh <span class="required">(*)</span></label>
+        <input id="studentName" type="text" maxlength="100" autocomplete="name"
+               placeholder="Nhập họ và tên của em..." aria-required="true">
+        <p class="field-hint">Vui lòng nhập họ tên trước khi nộp bài. Bài làm được tự động lưu trên thiết bị này.</p>
+      </div>
+
+      <!-- Bảng điểm chỉ xuất hiện sau khi nộp bài -->
+      <section class="score-board" id="scoreBoard" aria-live="polite">
+        <p class="score-label">Kết quả bài kiểm tra</p>
+        <p class="score-name" id="scoreName"></p>
+        <p class="score-number" id="scoreNumber">0.0 / 10</p>
+        <p class="score-sub" id="scoreSub"></p>
+      </section>
+    </header>
+
+    <!-- Nội dung câu hỏi được sinh từ dữ liệu bên dưới -->
+    <div id="examContent"></div>
+
+    <section class="panel submit-panel">
+      <p class="status-message" id="statusMessage" role="alert"></p>
+      <p class="submit-note">Kiểm tra lại câu trả lời trước khi nộp. Sau khi nộp, bài làm sẽ bị khóa và hệ thống hiển thị đáp án cùng lời giải.</p>
+      <button id="submitBtn" type="button">NỘP BÀI VÀ XEM KẾT QUẢ</button>
+    </section>
+    <p class="footer-note">ENGLISH 4 · END-OF-FIRST-SEMESTER TEST</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    /* =========================================================
+       1. TEST DATA
+       - Giữ nguyên cấu trúc 50 câu và thang điểm của đề.
+       - Câu 21 và câu 39 đã được biên tập để tránh mơ hồ/lặp ý.
+       - Mỗi câu có nhận biết, kiến thức, bẫy và dịch nghĩa.
+       ========================================================= */
+    const STORAGE_KEY = "english4_end_first_semester_global_success_units_1_10_v2";
+    const TEST_DURATION_MS = 45 * 60 * 1000;
+    const POINTS_PER_QUESTION = 0.2;
+
+    const passages = {
+      p1: {
+        title: "Passage 1. My Friend Mary",
+        text: "Hello! My name is Linh. I'm from Viet Nam. My friend Mary is from Australia. She is nine years old.\\n\\nEvery morning, Mary gets up at six o'clock. She has breakfast at six thirty and goes to school at seven fifteen.\\n\\nOn Saturdays, we study at school and listen to music. On Sundays, I do housework with my mother. Mary listens to music at home."
+      },
+      p2: {
+        title: "Passage 2. My School and My Favourite Subjects",
+        text: "Hello! My name is Nam. My school is in the city. There are two computer rooms, a music room and a big playground at my school.\\n\\nOn Mondays, I have English, Maths, Art and Science. My favourite subject is Art because I want to be a painter.\\n\\nMy friend Minh likes Maths because he wants to be a maths teacher."
+      },
+      p3: {
+        title: "Passage 3. Our Sports Day and Summer Holidays",
+        text: "Hello! My name is Lucy. My sports day is in October. I like badminton. My friend Anna likes football.\\n\\nLast summer, I was in Sydney with my family. We were on the beach.\\n\\nLast weekend, I was at the zoo with my parents. Anna was at the campsite with her family."
+      }
+    };
+
+    const questions = [
+      { n:1, part:1, type:"mc", prompt:"Where are you from? – I'm from ______.", choices:[["A","Vietnamese"],["B","Viet Nam"],["C","English"],["D","Japan"]], answer:"B",
+        e:{correct:"B. Viet Nam.", clue:"Cụm “I'm from” đứng trước tên nơi một người đến từ; câu hỏi “Where are you from?” hỏi về quốc gia hoặc quê quán.", rule:"Dùng “from + tên quốc gia”. “Viet Nam” là tên quốc gia; “Vietnamese” là quốc tịch hoặc ngôn ngữ.", trap:"Không nhầm tên quốc gia “Viet Nam” với tính từ/quốc tịch “Vietnamese”.", translation:"Bạn đến từ đâu? – Tôi đến từ Việt Nam."}},
+      { n:2, part:1, type:"mc", prompt:"Look at the boy from Australia. ______ is from Sydney.", choices:[["A","She"],["B","It"],["C","He"],["D","They"]], answer:"C",
+        e:{correct:"C. He.", clue:"Danh từ “the boy” chỉ một bạn nam, số ít.", rule:"Dùng “he” để thay thế cho một người nam; “she” thay cho nữ, “it” cho đồ vật/con vật, “they” cho số nhiều.", trap:"Chọn đại từ theo danh từ được thay thế, không chọn theo địa điểm Australia hay Sydney.", translation:"Nhìn bạn nam đến từ Australia kìa. Bạn ấy đến từ Sydney."}},
+      { n:3, part:1, type:"mc", prompt:"What time is it? – It's ______.", choices:[["A","seven o'clock"],["B","on Monday"],["C","at seven"],["D","in the morning"]], answer:"A",
+        e:{correct:"A. seven o'clock.", clue:"“What time is it?” hỏi giờ hiện tại và câu trả lời bắt đầu bằng “It's”.", rule:"Có thể trả lời giờ bằng “It's + giờ + o'clock” hoặc cách đọc giờ phù hợp.", trap:"“On Monday” là thứ trong tuần; “in the morning” là buổi trong ngày; “at seven” thường dùng để nói một sự kiện diễn ra lúc 7 giờ, không phải cách trả lời tự nhiên nhất cho câu hỏi này.", translation:"Bây giờ là mấy giờ? – Bây giờ là bảy giờ."}},
+      { n:4, part:1, type:"mc", prompt:"What time do you get up? – I ______ at six fifteen.", choices:[["A","gets up"],["B","getting up"],["C","get up"],["D","get"]], answer:"C",
+        e:{correct:"C. get up.", clue:"Chủ ngữ trong câu trả lời là “I”; câu nói về thói quen hằng ngày nên dùng hiện tại đơn.", rule:"Ở thì hiện tại đơn, “I/you/we/they” đi với động từ nguyên mẫu. Cụm động từ là “get up”.", trap:"“Gets up” chỉ dùng với he/she/it; “getting up” cần trợ động từ phù hợp; phương án “get” thiếu “up” trong cụm từ được hỏi.", translation:"Bạn thức dậy lúc mấy giờ? – Tôi thức dậy lúc sáu giờ mười lăm."}},
+      { n:5, part:1, type:"mc", prompt:"My mother goes to bed ______ nine thirty.", choices:[["A","on"],["B","in"],["C","at"],["D","to"]], answer:"C",
+        e:{correct:"C. at.", clue:"“Nine thirty” là một thời điểm cụ thể trên đồng hồ.", rule:"Dùng giới từ “at” trước giờ cụ thể: at six o'clock, at nine thirty.", trap:"“On” dùng với ngày/thứ; “in” dùng với tháng, năm hoặc buổi; không dùng “to” trong cấu trúc này.", translation:"Mẹ tôi đi ngủ lúc chín giờ ba mươi."}},
+      { n:6, part:1, type:"mc", prompt:"What do you do on Saturdays? – I ______ at school.", choices:[["A","studies"],["B","study"],["C","studying"],["D","am study"]], answer:"B",
+        e:{correct:"B. study.", clue:"Chủ ngữ câu trả lời là “I”; “on Saturdays” diễn tả hoạt động lặp lại.", rule:"Hiện tại đơn: I/you/we/they + động từ nguyên mẫu. “Study” là dạng đúng.", trap:"Không thêm -s/-es sau “I”; không dùng V-ing hoặc “am + động từ nguyên mẫu”.", translation:"Bạn làm gì vào các ngày thứ Bảy? – Tôi học ở trường."}},
+      { n:7, part:1, type:"mc", prompt:"I help my mother ______ housework on Sundays.", choices:[["A","do"],["B","play"],["C","go"],["D","have"]], answer:"A",
+        e:{correct:"A. do.", clue:"“Housework” kết hợp tự nhiên với động từ “do”.", rule:"Cụm từ cố định “do housework” có nghĩa là làm việc nhà.", trap:"Không dịch từng từ để chọn “play/go/have”; cần ghi nhớ kết hợp từ “do housework”.", translation:"Tôi giúp mẹ làm việc nhà vào các ngày Chủ nhật."}},
+      { n:8, part:1, type:"mc", prompt:"When's your birthday? – It's ______ May.", choices:[["A","on"],["B","at"],["C","to"],["D","in"]], answer:"D",
+        e:{correct:"D. in.", clue:"“May” là tên một tháng.", rule:"Dùng “in” trước tên tháng: in May, in June, in October.", trap:"“On” dùng trước ngày cụ thể (on 5 May); “at” dùng trước giờ.", translation:"Sinh nhật của bạn là khi nào? – Sinh nhật của tôi vào tháng Năm."}},
+      { n:9, part:1, type:"mc", prompt:"What do you want to drink?", choices:[["A","grapes"],["B","chips"],["C","lemonade"],["D","jam"]], answer:"C",
+        e:{correct:"C. lemonade.", clue:"Câu hỏi “What do you want to drink?” yêu cầu một đồ uống.", rule:"“Lemonade” là nước chanh, một loại đồ uống.", trap:"“Grapes” là nho, “chips” là khoai tây chiên và “jam” là mứt; đây không phải đồ uống trong ngữ cảnh câu hỏi.", translation:"Bạn muốn uống gì? – Nước chanh."}},
+      { n:10, part:1, type:"mc", prompt:"There are some ______ on the table for my birthday party.", choices:[["A","swimming"],["B","grapes"],["C","music"],["D","school"]], answer:"B",
+        e:{correct:"B. grapes.", clue:"Cấu trúc “There are some…” cần một danh từ số nhiều đếm được; ngữ cảnh là bàn tiệc sinh nhật.", rule:"“Grapes” là danh từ đếm được số nhiều, chỉ những quả nho.", trap:"“Music” là danh từ không đếm được; “swimming” là hoạt động; “school” không phù hợp với ngữ cảnh thức ăn trên bàn.", translation:"Có một ít nho trên bàn cho bữa tiệc sinh nhật của tôi."}},
+      { n:11, part:1, type:"mc", prompt:"Can you play the piano? – Yes, ______.", choices:[["A","I do"],["B","I am"],["C","I can"],["D","I have"]], answer:"C",
+        e:{correct:"C. I can.", clue:"Câu hỏi bắt đầu bằng động từ khuyết thiếu “Can”.", rule:"Câu trả lời ngắn tương ứng là “Yes, chủ ngữ + can” hoặc “No, chủ ngữ + can't”.", trap:"Không dùng “do”, “am” hoặc “have” để trả lời ngắn cho câu hỏi bắt đầu bằng “Can”.", translation:"Bạn có thể chơi đàn piano không? – Có, tôi có thể."}},
+      { n:12, part:1, type:"mc", prompt:"Lucy can draw pictures, ______ she can't play the guitar.", choices:[["A","and"],["B","but"],["C","because"],["D","or"]], answer:"B",
+        e:{correct:"B. but.", clue:"Hai vế diễn tả hai khả năng trái ngược: Lucy vẽ được nhưng không chơi được ghi-ta.", rule:"Dùng “but” (nhưng) để nối hai ý tương phản.", trap:"“And” thêm ý cùng hướng; “because” nêu lý do; “or” đưa ra lựa chọn.", translation:"Lucy có thể vẽ tranh, nhưng bạn ấy không thể chơi đàn ghi-ta."}},
+      { n:13, part:1, type:"mc", prompt:"My brother can ______ a bike very well.", choices:[["A","ride"],["B","rides"],["C","riding"],["D","rode"]], answer:"A",
+        e:{correct:"A. ride.", clue:"Động từ đứng ngay sau động từ khuyết thiếu “can”.", rule:"Cấu trúc “can + động từ nguyên mẫu không to”: can ride, can swim, can draw.", trap:"Không chia động từ thêm -s, không dùng V-ing hoặc dạng quá khứ sau “can”.", translation:"Anh/em trai tôi có thể đi xe đạp rất giỏi."}},
+      { n:14, part:1, type:"mc", prompt:"Where's your school? – It's in the ______.", choices:[["A","Monday"],["B","music"],["C","village"],["D","birthday"]], answer:"C",
+        e:{correct:"C. village.", clue:"“Where's your school?” hỏi về địa điểm; sau “in the” cần từ chỉ nơi chốn.", rule:"“Village” có nghĩa là ngôi làng và phù hợp trong cụm “in the village”.", trap:"“Monday” là thứ Hai, “music” là âm nhạc và “birthday” là sinh nhật; chúng không phải địa điểm.", translation:"Trường của bạn ở đâu? – Trường ở trong làng."}},
+      { n:15, part:1, type:"mc", prompt:"How many computer rooms are there at your school?", choices:[["A","It's in the city."],["B","There are two."],["C","It's very big."],["D","I have English."]], answer:"B",
+        e:{correct:"B. There are two.", clue:"“How many…?” yêu cầu cho biết số lượng phòng máy tính.", rule:"Có thể trả lời bằng “There are + số lượng” với danh từ số nhiều.", trap:"Các phương án A, C và D nói về vị trí, kích thước hoặc môn học, không trả lời số lượng.", translation:"Có bao nhiêu phòng máy tính ở trường bạn? – Có hai phòng."}},
+      { n:16, part:1, type:"mc", prompt:"There ______ a big garden at my school.", choices:[["A","are"],["B","am"],["C","be"],["D","is"]], answer:"D",
+        e:{correct:"D. is.", clue:"Danh từ theo sau là “a big garden”, danh từ số ít.", rule:"Dùng “There is + danh từ số ít”; dùng “There are + danh từ số nhiều”.", trap:"Không chọn “are” vì “garden” ở dạng số ít; “am” chỉ đi với “I”.", translation:"Có một khu vườn lớn ở trường tôi."}},
+      { n:17, part:1, type:"mc", prompt:"What subjects do you have today? – I ______ English and Maths.", choices:[["A","has"],["B","have"],["C","having"],["D","am"]], answer:"B",
+        e:{correct:"B. have.", clue:"Chủ ngữ trong câu trả lời là “I”.", rule:"Ở hiện tại đơn, “I” đi với “have”; “has” dùng với he/she/it.", trap:"Không dùng “has” với “I”; “having” không thể đứng một mình làm động từ chính trong câu này.", translation:"Hôm nay bạn có những môn học nào? – Tôi có môn Tiếng Anh và Toán."}},
+      { n:18, part:1, type:"mc", prompt:"When do you have Science? – I have it ______ Fridays.", choices:[["A","at"],["B","in"],["C","on"],["D","to"]], answer:"C",
+        e:{correct:"C. on.", clue:"“Fridays” là các ngày thứ Sáu trong tuần.", rule:"Dùng “on” trước thứ/ngày: on Fridays, on Monday, on 12 May.", trap:"“At” thường dùng trước giờ; “in” dùng trước tháng, năm hoặc buổi.", translation:"Bạn học môn Khoa học khi nào? – Tôi học môn đó vào các ngày thứ Sáu."}},
+      { n:19, part:1, type:"mc", prompt:"We learn about plants and animals in ______ lessons.", choices:[["A","Music"],["B","Art"],["C","Science"],["D","English"]], answer:"C",
+        e:{correct:"C. Science.", clue:"Nội dung bài học là tìm hiểu về thực vật và động vật.", rule:"“Science” là môn Khoa học, bao gồm việc tìm hiểu thế giới tự nhiên.", trap:"Music là Âm nhạc, Art là Mĩ thuật và English là Tiếng Anh; không phải môn phù hợp nhất với nội dung đã nêu.", translation:"Chúng tôi tìm hiểu về thực vật và động vật trong các tiết Khoa học."}},
+      { n:20, part:1, type:"mc", prompt:"What's your favourite subject? – It's ______.", choices:[["A","Monday"],["B","PE"],["C","November"],["D","Sydney"]], answer:"B",
+        e:{correct:"B. PE.", clue:"“Favourite subject” có nghĩa là môn học yêu thích.", rule:"PE là viết tắt của Physical Education, nghĩa là Giáo dục thể chất.", trap:"Monday là thứ Hai, November là tháng Mười một và Sydney là tên địa danh; chúng không phải tên môn học.", translation:"Môn học yêu thích của bạn là gì? – Đó là môn Giáo dục thể chất."}},
+      { n:21, part:1, type:"mc", prompt:"What do you want to be? – I want to teach English to children. I want to be ______.", choices:[["A","an English teacher"],["B","a painter"],["C","a singer"],["D","a maths teacher"]], answer:"A",
+        e:{correct:"A. an English teacher.", clue:"Cụm “I want to teach English to children” cho biết người nói muốn dạy tiếng Anh cho trẻ em.", rule:"Cấu trúc “want to be + a/an + nghề nghiệp” diễn tả mong muốn trở thành ai. “An English teacher” là giáo viên tiếng Anh.", trap:"Cần dựa vào nội dung “teach English” để chọn nghề phù hợp; “a maths teacher” dạy Toán, còn painter và singer không phải nghề dạy tiếng Anh.", translation:"Bạn muốn trở thành ai? – Tôi muốn dạy tiếng Anh cho trẻ em. Tôi muốn trở thành giáo viên tiếng Anh."}},
+      { n:22, part:1, type:"mc", prompt:"Is your sports day in October? – Yes, ______.", choices:[["A","it does"],["B","I am"],["C","it is"],["D","I do"]], answer:"C",
+        e:{correct:"C. it is.", clue:"Câu hỏi bắt đầu bằng “Is” và chủ ngữ là “your sports day” (có thể thay bằng “it”).", rule:"Câu trả lời ngắn cho “Is it…?” là “Yes, it is” hoặc “No, it isn't”.", trap:"Không dùng “do/does” vì câu hỏi dùng động từ “to be”; không đổi chủ ngữ thành “I”.", translation:"Ngày hội thể thao của bạn có diễn ra vào tháng Mười không? – Có."}},
+      { n:23, part:1, type:"mc", prompt:"When's your sports day? – It's ______ November.", choices:[["A","at"],["B","in"],["C","on"],["D","to"]], answer:"B",
+        e:{correct:"B. in.", clue:"“November” là tên tháng.", rule:"Dùng “in” trước tên tháng: in November, in October.", trap:"Không dùng “on” nếu chỉ nêu tháng mà không có ngày cụ thể; “at” thường đi với giờ.", translation:"Ngày hội thể thao của bạn diễn ra khi nào? – Vào tháng Mười một."}},
+      { n:24, part:1, type:"mc", prompt:"Were you ______ the beach last weekend? – Yes, ______.", choices:[["A","at / I am"],["B","in / I do"],["C","on / I were"],["D","on / I was"]], answer:"D",
+        e:{correct:"D. on / I was.", clue:"Cụm chỉ địa điểm trong đề là “the beach”; câu hỏi dùng “Were you” và mốc “last weekend” (quá khứ).", rule:"Cụm từ “on the beach” được dùng trong bài học. Câu trả lời ngắn với “Were you…?” là “Yes, I was” khi chủ ngữ trong câu trả lời là “I”.", trap:"Không trả lời “I am” vì câu hỏi ở quá khứ; “I were” sai vì “I” đi với “was”.", translation:"Cuối tuần trước bạn có ở bãi biển không? – Có, tôi đã ở đó."}},
+      { n:25, part:1, type:"mc", prompt:"Where were you last summer? – I ______ in Sydney.", choices:[["A","am"],["B","was"],["C","were"],["D","is"]], answer:"B",
+        e:{correct:"B. was.", clue:"“Last summer” chỉ thời gian trong quá khứ; chủ ngữ là “I”.", rule:"Động từ “to be” ở quá khứ: I/he/she/it + was; you/we/they + were.", trap:"Không dùng “am/is” cho quá khứ; “were” không đi với chủ ngữ “I” trong câu này.", translation:"Mùa hè năm ngoái bạn ở đâu? – Tôi đã ở Sydney."}},
+
+      { n:26, part:2, passage:"p1", type:"mc", prompt:"Where is Mary from?", choices:[["A","Viet Nam"],["B","Japan"],["C","Australia"],["D","Singapore"]], answer:"C",
+        e:{correct:"C. Australia.", clue:"Đoạn văn nêu trực tiếp: “My friend Mary is from Australia.”", rule:"Khi trả lời câu hỏi “Where is … from?”, tìm thông tin về quốc gia hoặc nơi xuất xứ sau “from”.", trap:"Không nhầm quê quán của người kể chuyện Linh (Viet Nam) với quê quán của Mary (Australia).", translation:"Mary đến từ đâu? – Mary đến từ Australia."}},
+      { n:27, part:2, passage:"p1", type:"mc", prompt:"What time does Mary get up?", choices:[["A","At six o'clock"],["B","At six thirty"],["C","At seven o'clock"],["D","At seven fifteen"]], answer:"A",
+        e:{correct:"A. At six o'clock.", clue:"Trong đoạn 2 có câu “Mary gets up at six o'clock.”", rule:"Tìm động từ được hỏi “get up” và đọc thời gian đứng sau nó.", trap:"Phân biệt giờ thức dậy (six o'clock) với giờ ăn sáng (six thirty) và giờ đi học (seven fifteen).", translation:"Mary thức dậy lúc mấy giờ? – Lúc sáu giờ."}},
+      { n:28, part:2, passage:"p1", type:"mc", prompt:"What time does Mary have breakfast?", choices:[["A","At six o'clock"],["B","At six thirty"],["C","At seven fifteen"],["D","At seven thirty"]], answer:"B",
+        e:{correct:"B. At six thirty.", clue:"Đoạn văn viết: “She has breakfast at six thirty.”", rule:"Câu hỏi “What time does …?” yêu cầu thời gian; đối chiếu hoạt động “has breakfast” với giờ tương ứng.", trap:"Không lấy giờ thức dậy 6:00 hoặc giờ đến trường 7:15 làm đáp án.", translation:"Mary ăn sáng lúc mấy giờ? – Lúc sáu giờ ba mươi."}},
+      { n:29, part:2, passage:"p1", type:"mc", prompt:"What do Linh and Mary do on Saturdays?", choices:[["A","They do housework."],["B","They play the piano."],["C","They listen to music and study at school."],["D","They go swimming."]], answer:"C",
+        e:{correct:"C. They listen to music and study at school.", clue:"Đoạn văn nêu: “On Saturdays, we study at school and listen to music.” “We” ở đây chỉ Linh và Mary.", rule:"Khi đọc hiểu, xác định đại từ được dùng trong đoạn và nối nó với những người đã được nhắc đến.", trap:"Hoạt động làm việc nhà diễn ra vào Chủ nhật và chỉ Linh làm cùng mẹ; đề không nói hai bạn chơi piano hoặc đi bơi.", translation:"Linh và Mary làm gì vào các ngày thứ Bảy? – Hai bạn học ở trường và nghe nhạc."}},
+      { n:30, part:2, passage:"p1", type:"mc", prompt:"What does Mary do on Sundays?", choices:[["A","She studies at school."],["B","She does housework."],["C","She plays the guitar."],["D","She listens to music at home."]], answer:"D",
+        e:{correct:"D. She listens to music at home.", clue:"Câu cuối đoạn 3 viết: “Mary listens to music at home.”", rule:"Câu hỏi “What does Mary do…?” hỏi hoạt động của Mary; tìm tên Mary và hành động đi kèm.", trap:"Người làm việc nhà với mẹ là Linh (“I do housework with my mother”), không phải Mary.", translation:"Mary làm gì vào các ngày Chủ nhật? – Bạn ấy nghe nhạc ở nhà."}},
+
+      { n:31, part:2, passage:"p2", type:"mc", prompt:"Where is Nam's school?", choices:[["A","In the village"],["B","In the city"],["C","In the mountains"],["D","In the countryside"]], answer:"B",
+        e:{correct:"B. In the city.", clue:"Câu đầu tiên nêu rõ: “My school is in the city.”", rule:"Câu hỏi “Where is…?” hỏi vị trí; tìm cụm từ chỉ địa điểm trong bài đọc.", trap:"Không chọn “village” hoặc “countryside”; bài đọc xác định trường ở thành phố.", translation:"Trường của Nam ở đâu? – Ở thành phố."}},
+      { n:32, part:2, passage:"p2", type:"mc", prompt:"How many computer rooms are there at Nam's school?", choices:[["A","One"],["B","Three"],["C","Four"],["D","Two"]], answer:"D",
+        e:{correct:"D. Two.", clue:"Đoạn đầu có câu “There are two computer rooms”.", rule:"“How many + danh từ số nhiều…?” hỏi số lượng; tìm con số được nêu trong bài.", trap:"Không cộng các phòng khác (music room) hoặc playground vào số phòng máy tính.", translation:"Có bao nhiêu phòng máy tính ở trường Nam? – Có hai phòng."}},
+      { n:33, part:2, passage:"p2", type:"mc", prompt:"What subjects does Nam have on Mondays?", choices:[["A","English, Maths, Art and Science"],["B","English, Music and PE"],["C","Maths, Vietnamese and Music"],["D","Art, Science and PE"]], answer:"A",
+        e:{correct:"A. English, Maths, Art and Science.", clue:"Đoạn văn ghi: “On Mondays, I have English, Maths, Art and Science.”", rule:"Câu hỏi “What subjects…?” yêu cầu liệt kê môn học; đối chiếu đầy đủ danh sách được nêu.", trap:"Đọc đủ bốn môn, không bỏ sót Art hoặc Science và không thêm Music/PE/Vietnamese.", translation:"Nam có những môn học nào vào thứ Hai? – Tiếng Anh, Toán, Mĩ thuật và Khoa học."}},
+      { n:34, part:2, passage:"p2", type:"mc", prompt:"What does Minh want to be?", choices:[["A","An English teacher"],["B","A painter"],["C","A maths teacher"],["D","A singer"]], answer:"C",
+        e:{correct:"C. A maths teacher.", clue:"Câu cuối bài đọc nêu: “he wants to be a maths teacher.”", rule:"Câu hỏi “What does … want to be?” hỏi nghề nghiệp mong muốn; tìm cấu trúc “wants to be”.", trap:"Nam muốn trở thành painter; Minh muốn trở thành maths teacher. Không nhầm hai nhân vật.", translation:"Minh muốn trở thành ai? – Một giáo viên Toán."}},
+      { n:35, part:2, passage:"p2", type:"mc", prompt:"What's Minh's favourite subject?", choices:[["A","English"],["B","Art"],["C","Science"],["D","Maths"]], answer:"D",
+        e:{correct:"D. Maths.", clue:"Bài đọc nói “My friend Minh likes Maths”, tức là Minh thích môn Toán.", rule:"Câu hỏi về môn yêu thích có thể được diễn đạt trong bài bằng động từ “like”.", trap:"Art là môn yêu thích của Nam, không phải Minh; cần xác định đúng nhân vật được hỏi.", translation:"Môn học yêu thích của Minh là gì? – Môn Toán."}},
+
+      { n:36, part:2, passage:"p3", type:"mc", prompt:"When is Lucy's sports day?", choices:[["A","In September"],["B","In November"],["C","In October"],["D","In December"]], answer:"C",
+        e:{correct:"C. In October.", clue:"Câu đầu tiên viết: “My sports day is in October.”", rule:"Câu hỏi “When…?” hỏi thời gian; dùng “in” khi trả lời với tên tháng.", trap:"Phân biệt October với September, November và December trong các phương án.", translation:"Ngày hội thể thao của Lucy diễn ra khi nào? – Vào tháng Mười."}},
+      { n:37, part:2, passage:"p3", type:"mc", prompt:"Which sport does Lucy like?", choices:[["A","Football"],["B","Badminton"],["C","Swimming"],["D","Basketball"]], answer:"B",
+        e:{correct:"B. Badminton.", clue:"Lucy nói: “I like badminton.”", rule:"Tìm tên môn thể thao theo sau động từ “like”; “I” trong đoạn là Lucy.", trap:"Anna thích football; không nhầm sở thích của Anna với Lucy.", translation:"Lucy thích môn thể thao nào? – Môn cầu lông."}},
+      { n:38, part:2, passage:"p3", type:"mc", prompt:"Where was Lucy last summer?", choices:[["A","In Sydney"],["B","In Bangkok"],["C","In London"],["D","In Tokyo"]], answer:"A",
+        e:{correct:"A. In Sydney.", clue:"Đoạn 2 viết: “Last summer, I was in Sydney with my family.”", rule:"“Last summer” là mốc quá khứ; “was in + địa điểm” diễn tả đã ở đâu.", trap:"Đề hỏi địa điểm thành phố/quốc gia trong câu đầu của đoạn 2; không chọn một địa điểm không xuất hiện trong bài.", translation:"Mùa hè năm ngoái Lucy ở đâu? – Ở Sydney."}},
+      { n:39, part:2, passage:"p3", type:"mc", prompt:"Who was with Lucy on the beach last summer?", choices:[["A","Her friends"],["B","Her family"],["C","Her classmates"],["D","Her teachers"]], answer:"B",
+        e:{correct:"B. Her family.", clue:"Đoạn văn viết: “Last summer, I was in Sydney with my family. We were on the beach.” Cụm “with my family” cho biết những người đi cùng Lucy.", rule:"Với câu hỏi “Who was with…?”, cần xác định người đi cùng nhân vật. Đại từ “we” trong câu sau chỉ Lucy và gia đình vừa được nhắc đến.", trap:"Không nhầm “my parents” ở câu kể về chuyến đi sở thú cuối tuần trước với những người đi cùng Lucy vào mùa hè năm ngoái. Đoạn văn ghi rõ Lucy ở Sydney cùng gia đình.", translation:"Ai ở cùng Lucy trên bãi biển vào mùa hè năm ngoái? – Gia đình của bạn ấy."}},
+      { n:40, part:2, passage:"p3", type:"mc", prompt:"Where was Anna last weekend?", choices:[["A","At the zoo"],["B","In Sydney"],["C","At the campsite"],["D","On the beach"]], answer:"C",
+        e:{correct:"C. At the campsite.", clue:"Câu cuối bài đọc viết: “Anna was at the campsite with her family.”", rule:"“Was at + địa điểm” diễn tả vị trí trong quá khứ; tìm tên Anna để tránh nhầm với Lucy.", trap:"Lucy ở sở thú cùng bố mẹ vào cuối tuần trước; Anna ở khu cắm trại cùng gia đình.", translation:"Cuối tuần trước Anna ở đâu? – Ở khu cắm trại."}},
+
+      { n:41, part:3, type:"text", prompt:"from / Where / you / are / ?", answer:["Where are you from?","Where are you from"], 
+        e:{correct:"Where are you from?", clue:"Câu bắt đầu bằng từ để hỏi “Where” và hỏi về nguồn gốc/quốc gia.", rule:"Cấu trúc: “Where + be + chủ ngữ + from?” Với chủ ngữ “you”, dùng “are”.", trap:"Không đặt “are” sau “you” ở cuối câu; câu hỏi cần đảo động từ “be” lên trước chủ ngữ.", translation:"Bạn đến từ đâu?"}},
+      { n:42, part:3, type:"text", prompt:"get / What / you / time / do / up / ?", answer:["What time do you get up?","What time do you get up"], 
+        e:{correct:"What time do you get up?", clue:"Các từ “What” và “time” đi liền nhau để tạo cụm từ hỏi giờ.", rule:"Cấu trúc: “What time + do + chủ ngữ + động từ nguyên mẫu + …?” Cụm động từ là “get up”.", trap:"Không bỏ “do” trong câu hỏi hiện tại đơn và không chuyển “get” thành “gets” khi chủ ngữ là “you”.", translation:"Bạn thức dậy lúc mấy giờ?"}},
+      { n:43, part:3, type:"text", prompt:"music / listen / Sundays / to / I / on / .", answer:["I listen to music on Sundays.","I listen to music on Sundays"], 
+        e:{correct:"I listen to music on Sundays.", clue:"“I” là chủ ngữ; “listen to music” là cụm động từ; “on Sundays” chỉ thời gian.", rule:"Câu khẳng định hiện tại đơn: chủ ngữ + động từ + bổ ngữ + trạng ngữ thời gian. Cụm đúng là “listen to music”.", trap:"Không bỏ giới từ “to” sau “listen”; dùng “on” trước các ngày trong tuần ở dạng số nhiều.", translation:"Tôi nghe nhạc vào các ngày Chủ nhật."}},
+      { n:44, part:3, type:"text", prompt:"birthday / When's / your / ?", answer:["When's your birthday?","When's your birthday"], 
+        e:{correct:"When's your birthday?", clue:"“When's” là từ hỏi thời gian kết hợp với “is”; theo sau là cụm “your birthday”.", rule:"Cấu trúc: “When is + tính từ sở hữu + birthday?” Dạng rút gọn “When's” = “When is”.", trap:"Không đổi trật tự thành “When your birthday is?” trong câu hỏi trực tiếp.", translation:"Sinh nhật của bạn là khi nào?"}},
+      { n:45, part:3, type:"text", prompt:"can / the / play / She / guitar / .", answer:["She can play the guitar.","She can play the guitar"], 
+        e:{correct:"She can play the guitar.", clue:"“She” là chủ ngữ; “can” diễn tả khả năng; “play the guitar” là cụm động từ.", rule:"Cấu trúc: “S + can + động từ nguyên mẫu + …”. Dùng “the” trước nhạc cụ trong cụm “play the guitar”.", trap:"Không thêm -s vào động từ sau “can”; không bỏ mạo từ “the” trong cụm này.", translation:"Cô ấy có thể chơi đàn ghi-ta."}},
+      { n:46, part:3, type:"text", prompt:"many / are / How / computer / rooms / there / school / your / at / ?", answer:["How many computer rooms are there at your school?","How many computer rooms are there at your school"], 
+        e:{correct:"How many computer rooms are there at your school?", clue:"“How many” đứng đầu câu hỏi số lượng; “computer rooms” là danh từ số nhiều.", rule:"Cấu trúc: “How many + danh từ số nhiều + are there + địa điểm?” Cụm địa điểm là “at your school”.", trap:"Không dùng “is there” với danh từ số nhiều; không đặt “at your school” trước cụm “are there” trong cấu trúc này.", translation:"Có bao nhiêu phòng máy tính ở trường của bạn?"}},
+      { n:47, part:3, type:"text", prompt:"do / When / have / you / Science / ?", answer:["When do you have Science?","When do you have Science"], 
+        e:{correct:"When do you have Science?", clue:"“When” hỏi thời gian; “do” là trợ động từ với chủ ngữ “you”.", rule:"Cấu trúc hiện tại đơn: “When + do + chủ ngữ + động từ nguyên mẫu + …?” Tên môn học “Science” viết hoa trong đề.", trap:"Không dùng “does” với “you” và không chia “have” thành “has”.", translation:"Bạn học môn Khoa học khi nào?"}},
+      { n:48, part:3, type:"text", prompt:"like / Why / you / Art / do / ?", answer:["Why do you like Art?","Why do you like Art"], 
+        e:{correct:"Why do you like Art?", clue:"“Why” đứng đầu câu hỏi vì câu hỏi yêu cầu lý do.", rule:"Cấu trúc: “Why + do + chủ ngữ + động từ nguyên mẫu + …?” Câu trả lời thường bắt đầu bằng “Because…”.", trap:"Không dùng “does” với “you”; giữ động từ “like” ở nguyên mẫu sau “do”.", translation:"Tại sao bạn thích môn Mĩ thuật?"}},
+      { n:49, part:3, type:"text", prompt:"sports day / When's / your / ?", answer:["When's your sports day?","When's your sports day"], 
+        e:{correct:"When's your sports day?", clue:"“When's” là dạng rút gọn của “When is”; cụm danh từ là “your sports day”.", rule:"Cấu trúc: “When is + cụm danh từ?” dùng để hỏi một sự kiện diễn ra khi nào.", trap:"Không đảo “your” ra sau “sports day”; giữ cụm “your sports day” liền nhau.", translation:"Ngày hội thể thao của bạn diễn ra khi nào?"}},
+      { n:50, part:3, type:"text", prompt:"were / Where / summer / you / last / ?", answer:["Where were you last summer?","Where were you last summer"], 
+        e:{correct:"Where were you last summer?", clue:"“Last summer” là dấu hiệu thời gian quá khứ; chủ ngữ là “you”.", rule:"Câu hỏi với “to be” ở quá khứ: “Where + was/were + chủ ngữ + thời gian?” Dùng “were” với “you”.", trap:"Không dùng “was” với chủ ngữ “you”; “last summer” đặt sau chủ ngữ trong câu này.", translation:"Mùa hè năm ngoái bạn đã ở đâu?"}}
+    ];
+
+    /* =========================================================
+       2. HELPERS & PROGRESS RESTORATION
+       ========================================================= */
+    const $ = (selector) => document.querySelector(selector);
+    const examContent = $("#examContent");
+    const studentNameInput = $("#studentName");
+    const submitButton = $("#submitBtn");
+    const statusMessage = $("#statusMessage");
+
+    function escapeHTML(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object") return null;
+        return saved;
+      } catch (error) {
+        console.warn("Không thể đọc tiến trình đã lưu:", error);
+        return null;
+      }
+    }
+
+    const savedProgress = loadProgress();
+    const deadline = Number(savedProgress && savedProgress.deadline) > 0
+      ? Number(savedProgress.deadline)
+      : Date.now() + TEST_DURATION_MS;
+    const answers = (savedProgress && savedProgress.answers && typeof savedProgress.answers === "object")
+      ? savedProgress.answers
+      : {};
+
+    if (savedProgress && typeof savedProgress.name === "string") {
+      studentNameInput.value = savedProgress.name;
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          name: studentNameInput.value,
+          answers,
+          deadline
+        }));
+      } catch (error) {
+        console.warn("Không thể lưu tiến trình:", error);
+      }
+    }
+
+    /* =========================================================
+       3. RENDER QUESTIONS
+       ========================================================= */
+    function renderPartHeading(part) {
+      const headings = {
+        1: ["PART 1. MULTIPLE CHOICE (5 points)", "Choose the correct answer A, B, C or D. · Mỗi câu đúng được 0,2 điểm."],
+        2: ["PART 2. READING (3 points)", "Read the passages and choose the correct answer A, B, C or D. · Mỗi câu đúng được 0,2 điểm."],
+        3: ["PART 3. REORDERING WORDS (2 points)", "Reorder the words to make correct sentences. · Mỗi câu đúng được 0,2 điểm."]
+      };
+      return `<section class="part-panel"><h2>${headings[part][0]}</h2><p>${headings[part][1]}</p></section>`;
+    }
+
+    function renderQuestion(q) {
+      const savedAnswer = answers[q.n] ?? "";
+      let control = "";
+
+      if (q.type === "mc") {
+        control = `<div class="choices">${q.choices.map(([letter, text]) => {
+          const checked = savedAnswer === letter ? "checked" : "";
+          return `
+            <label class="choice">
+              <input type="radio" name="q${q.n}" value="${letter}" data-question="${q.n}" ${checked}>
+              <span class="choice-text"><strong>${letter}.</strong> ${escapeHTML(text)}</span>
+            </label>`;
+        }).join("")}</div>`;
+      } else {
+        control = `
+          <div class="answer-entry">
+            <input class="answer-input" type="text" data-question="${q.n}"
+                   value="${escapeHTML(savedAnswer)}"
+                   placeholder="Nhập câu hoàn chỉnh..." maxlength="250"
+                   autocomplete="off" aria-label="Câu trả lời câu ${q.n}">
+          </div>`;
+      }
+
+      return `
+        <article class="question-card" id="question-${q.n}" data-question-card="${q.n}">
+          <div class="question-top">
+            <span class="question-number">Q${q.n}</span>
+            <div class="question-prompt">${escapeHTML(q.prompt)}</div>
+          </div>
+          ${control}
+          <div class="result-chip" id="result-${q.n}"></div>
+          <section class="feedback" id="feedback-${q.n}" aria-live="polite"></section>
+        </article>`;
+    }
+
+    function renderExam() {
+      let html = "";
+      let currentPart = 0;
+      let currentPassage = "";
+
+      for (const q of questions) {
+        if (q.part !== currentPart) {
+          currentPart = q.part;
+          html += renderPartHeading(currentPart);
+          currentPassage = "";
+        }
+
+        if (q.passage && q.passage !== currentPassage) {
+          currentPassage = q.passage;
+          const passage = passages[currentPassage];
+          html += `
+            <section class="passage-card">
+              <h3>${escapeHTML(passage.title)}</h3>
+              <div class="passage-text">${escapeHTML(passage.text).replaceAll("\\n", "<br>")}</div>
+            </section>`;
+        }
+        html += renderQuestion(q);
+      }
+      examContent.innerHTML = html;
+
+      examContent.querySelectorAll('input[type="radio"]').forEach(input => {
+        input.addEventListener("change", () => {
+          answers[input.dataset.question] = input.value;
+          saveProgress();
+        });
+      });
+
+      examContent.querySelectorAll('input[type="text"]').forEach(input => {
+        input.addEventListener("input", () => {
+          answers[input.dataset.question] = input.value;
+          saveProgress();
+        });
+      });
+    }
+
+    renderExam();
+    studentNameInput.addEventListener("input", saveProgress);
+    saveProgress(); // Ghi deadline ngay khi bắt đầu để F5 không làm mới 45 phút.
+
+    /* =========================================================
+       4. COUNTDOWN TIMER – deadline remains unchanged on reload
+       ========================================================= */
+    const timerBox = $("#timerBox");
+    const timerText = $("#timer");
+    let timerInterval = null;
+    let submitted = false;
+
+    function updateTimer() {
+      if (submitted) return;
+      const remaining = Math.max(0, deadline - Date.now());
+      const totalSeconds = Math.ceil(remaining / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+
+      timerText.textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+
+      timerBox.classList.toggle("warning", remaining <= 5 * 60 * 1000 && remaining > 60 * 1000);
+      timerBox.classList.toggle("danger", remaining <= 60 * 1000);
+
+      if (remaining <= 0) {
+        clearInterval(timerInterval);
+        submitExam(true);
+      }
+    }
+
+    updateTimer();
+    if (deadline > Date.now()) {
+      timerInterval = setInterval(updateTimer, 250);
+    }
+
+    /* =========================================================
+       5. FLEXIBLE ANSWER NORMALIZATION & SCORING
+       ========================================================= */
+    function normalizeAnswer(value) {
+      return String(value ?? "")
+        .toLocaleLowerCase("en")
+        .replace(/[’‘]/g, "'")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/[.,!?;:]+$/g, "")
+        .trim();
+    }
+
+    function getExpectedAnswer(q) {
+      if (q.type === "mc") {
+        const selected = q.choices.find(choice => choice[0] === q.answer);
+        return `${q.answer}. ${selected ? selected[1] : ""}`;
+      }
+      return Array.isArray(q.answer) ? q.answer[0] : q.answer;
+    }
+
+    function isCorrect(q, response) {
+      if (q.type === "mc") return response === q.answer;
+      const accepted = Array.isArray(q.answer) ? q.answer : [q.answer];
+      const normalizedResponse = normalizeAnswer(response);
+      if (!normalizedResponse) return false;
+      return accepted.some(item => normalizeAnswer(item) === normalizedResponse);
+    }
+
+    function makeFeedback(q, correct) {
+      const expected = getExpectedAnswer(q);
+      const explanation = q.e;
+      const status = correct
+        ? `<span class="correct-answer">Chính xác</span>`
+        : `<span class="correct-answer">${escapeHTML(expected)}</span>`;
+
+      return `
+        <h4 class="feedback-title">Giải thích chi tiết</h4>
+        <p class="feedback-row"><strong>Đáp án đúng:</strong> ${status}</p>
+        <p class="feedback-row"><strong>Dấu hiệu nhận biết:</strong> ${escapeHTML(explanation.clue)}</p>
+        <p class="feedback-row"><strong>Kiến thức áp dụng:</strong> ${escapeHTML(explanation.rule)}</p>
+        <p class="feedback-row"><strong>Bẫy cần tránh:</strong> ${escapeHTML(explanation.trap)}</p>
+        <p class="feedback-row"><strong>Dịch nghĩa:</strong> ${escapeHTML(explanation.translation)}</p>`;
+    }
+
+    /* =========================================================
+       6. SUBMISSION, RESULT BOARD & LOCKING
+       ========================================================= */
+    function submitExam(isTimeout = false) {
+      if (submitted) return;
+
+      if (!isTimeout) {
+        const name = studentNameInput.value.trim();
+        if (!name) {
+          statusMessage.textContent = "Em cần nhập Họ và tên trước khi nộp bài.";
+          statusMessage.classList.add("visible");
+          studentNameInput.focus();
+          studentNameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        const confirmed = window.confirm("Em có chắc chắn muốn nộp bài và xem kết quả không? Sau khi nộp, em sẽ không thể chỉnh sửa câu trả lời.");
+        if (!confirmed) return;
+      }
+
+      submitted = true;
+      clearInterval(timerInterval);
+
+      let correctCount = 0;
+      questions.forEach(q => {
+        const response = answers[q.n] ?? "";
+        const correct = isCorrect(q, response);
+        if (correct) correctCount++;
+
+        const card = document.getElementById(`question-${q.n}`);
+        const result = document.getElementById(`result-${q.n}`);
+        const feedback = document.getElementById(`feedback-${q.n}`);
+
+        card.classList.add(correct ? "correct" : "incorrect");
+        result.textContent = correct ? "✓ Chính xác" : "✕ Chưa chính xác";
+        feedback.innerHTML = makeFeedback(q, correct);
+        feedback.classList.add("visible");
+      });
+
+      const score = correctCount * POINTS_PER_QUESTION;
+      const displayName = studentNameInput.value.trim() || "(Chưa nhập họ và tên)";
+      $("#scoreName").textContent = `Học sinh: ${displayName}`;
+      $("#scoreNumber").textContent = `${score.toFixed(1)} / 10`;
+      $("#scoreSub").textContent = `Số câu đúng: ${correctCount}/${questions.length} · Số câu chưa đúng: ${questions.length - correctCount}/${questions.length}` +
+        (isTimeout ? " · Bài làm đã được tự động nộp khi hết giờ." : " · Bài làm đã được ghi nhận.");
+
+      $("#scoreBoard").classList.add("visible");
+
+      /* Khóa tất cả điều khiển sau khi chấm điểm */
+      document.querySelectorAll(".page-shell input, .page-shell textarea, .page-shell button").forEach(control => {
+        control.disabled = true;
+      });
+      submitButton.disabled = true;
+      statusMessage.classList.remove("visible");
+      timerText.textContent = "00:00";
+      timerBox.classList.remove("warning", "danger");
+
+      /* Chỉ xóa bản lưu tạm sau khi đã chấm và hiển thị kết quả */
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (error) {
+        console.warn("Không thể xóa dữ liệu tạm:", error);
+      }
+
+      window.setTimeout(() => {
+        $("#scoreBoard").scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 180);
+    }
+
+    submitButton.addEventListener("click", () => submitExam(false));
+
+    /* =========================================================
+       7. BASIC COPY/PASTE & CONTEXT-MENU DETERRENCE
+       Lưu ý: đây chỉ là hạn chế thao tác ở phía trình duyệt,
+       không phải biện pháp bảo mật tuyệt đối.
+       ========================================================= */
+    document.addEventListener("contextmenu", event => event.preventDefault());
+    ["copy", "cut", "paste"].forEach(eventName => {
+      document.addEventListener(eventName, event => event.preventDefault());
+    });
+    document.addEventListener("keydown", event => {
+      const key = String(event.key || "").toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && ["c", "v", "x", "a", "u"].includes(key)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    });
+
+    /* Nếu trang được mở lại sau khi deadline đã qua, tự động nộp ngay */
+    if (!submitted && deadline <= Date.now()) {
+      submitExam(true);
+    }
+  </script>
+</body>
+</html>
